@@ -28,7 +28,14 @@
     .copy{border:0;background:#e8e0ff;color:#6040bd;border-radius:12px;padding:9px 13px;font-weight:800;white-space:nowrap;transition:.2s}.copy:hover{background:#ddd1ff}.notice{font-size:12px;color:#8b8499;margin:13px 0 0}
     .progress-head{display:flex;justify-content:space-between;gap:12px;align-items:end;margin:20px 0 11px}.percent{font-weight:900;color:var(--green);font-size:27px;direction:ltr}.track{height:15px;background:#f0edf6;border-radius:30px;overflow:hidden;padding:2px}.bar{height:100%;width:0;background:linear-gradient(90deg,#b39cfb,#7250d4);border-radius:30px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
     .stats{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:19px}.stat{padding:15px;border-radius:17px;background:#fbfaff;border:1px solid #f0ecf8}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:17px}
-    .story{margin:22px auto}.story p{color:#716b80;margin:8px 0 0}.receipt{margin:22px auto 55px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-weight:800;font-size:13px}.field input,.field textarea{width:100%;border:1px solid #e9e4f2;background:#fdfcff;border-radius:14px;padding:13px 15px;outline:none;transition:.2s}.field input:focus,.field textarea:focus{border-color:#a28ce9;box-shadow:0 0 0 4px #8b70df1b}.field textarea{min-height:100px;resize:vertical}.help{font-size:12px;color:var(--muted)}
+    .story{margin:22px auto;position:relative;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#fbf8ff 55%,#f3edff 100%);border-color:#e8defc}
+    .story:before{content:"💜";position:absolute;left:22px;top:15px;font-size:52px;opacity:.10;transform:rotate(-15deg)}
+    .story-kicker{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:30px;background:#eee8ff;color:#6949c4;font-size:12px;font-weight:900;margin-bottom:12px}
+    .story h2{font-size:clamp(21px,3vw,27px);margin-bottom:13px}
+    .story p{color:#716b80;margin:11px 0;line-height:2.15}
+    .story-highlight{margin-top:17px;padding:17px 19px;border-radius:18px;background:linear-gradient(120deg,#eee8ff,#f8f4ff);border:1px solid #e6dcff;color:#6042b6;font-weight:800;line-height:2}
+    .story-signoff{margin-top:13px;color:#8b7ab8;font-size:13px;font-weight:700}
+    .receipt{margin:22px auto 55px}.field{display:grid;gap:7px;margin:14px 0}.field label{font-weight:800;font-size:13px}.field input,.field textarea{width:100%;border:1px solid #e9e4f2;background:#fdfcff;border-radius:14px;padding:13px 15px;outline:none;transition:.2s}.field input:focus,.field textarea:focus{border-color:#a28ce9;box-shadow:0 0 0 4px #8b70df1b}.field textarea{min-height:100px;resize:vertical}.help{font-size:12px;color:var(--muted)}
     .admin-entry{text-align:center;padding:18px 0 28px}.admin-link{background:none;border:0;color:#a49eb1;font-size:12px;text-decoration:underline;text-underline-offset:4px}.admin-link:hover{color:var(--violet)}.admin-panel{display:none;margin:0 auto 50px}.admin-panel.open{display:block}.admin-grid{display:grid;grid-template-columns:1fr;gap:14px}
     .admin-current{position:relative;overflow:hidden;padding:22px;border-radius:22px;background:linear-gradient(135deg,#7655d9,#a58af2);color:#fff;margin:18px 0}
     .admin-current:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff35;border-radius:50%;left:-45px;top:-95px;box-shadow:0 0 0 18px #ffffff12,0 0 0 38px #ffffff0b}
@@ -71,8 +78,14 @@
     </section>
 
     <section class="card story">
-      <h2>💜 چرا این کمپین؟</h2>
-      <p>این یک هدف شخصی برای تهیه سیستم گیمینگ است. حمایت‌ها برای رسیدن به همین هدف استفاده می‌شوند. مبلغ هدف و مقدار جمع‌آوری‌شده در بخش پیشرفت نمایش داده می‌شود تا وضعیت کمپین روشن باشد. حمایت کاملاً اختیاری است و هیچ مبلغی برای کمک‌کردن تعیین نشده.</p>
+      <span class="story-kicker">🥹💜 یک آرزوی سه‌ساله، با امید به شما</span>
+      <h2>🎮 سه ساله منتظر رسیدن به یک آرزوم...</h2>
+      <p>💭 سه ساله که آرزوی داشتن یک سیستم کامپیوتری رو دارم؛ سیستمی که بتونم باهاش کار کنم، بازی کنم و به چیزهایی که دوست دارم نزدیک‌تر بشم. 🖥️✨</p>
+      <p>💔 اما با شرایط اقتصادی این روزها، خرید و جمع‌کردن یک سیستم گیمینگ برای یک جوون مثل من واقعاً سخت شده. بارها بهش فکر کردم، اما هنوز نتونستم به این آرزو برسم. 🥺</p>
+      <p>🤝 برای همین تصمیم گرفتم به‌جای اینکه فقط منتظر بمونم، از شما کمک بخوام. شاید کمک یک نفر مبلغ زیادی نباشه، اما وقتی حمایت‌های کوچیک کنار هم جمع می‌شن، می‌تونن یک آرزوی سه‌ساله رو به واقعیت تبدیل کنن. 🌱💜</p>
+      <p>🫶 اگر دوست داشتی، تو هم بخشی از این مسیر باش. حتی کوچک‌ترین حمایتت برای من ارزش زیادی داره. هیچ اجباری نیست؛ همین که این داستان رو خوندی و بهش توجه کردی، برام ارزشمنده. 🌷</p>
+      <div class="story-highlight">💜 شاید برای تو فقط یک مبلغ کوچک باشه، اما برای من یک قدم بزرگ به سمت آرزومه. 🥹🎮</div>
+      <div class="story-signoff">🙏 ممنونم که کمک می‌کنی امید این آرزو زنده بمونه. 💜✨</div>
     </section>
 
     <section class="card receipt">
