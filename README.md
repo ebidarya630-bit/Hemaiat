@@ -1,26 +1,27 @@
 # HEMAYAT
 
-A Persian static support-campaign website deployed with GitHub Pages.
+A Persian support-campaign website hosted on GitHub Pages, with Supabase providing the shared campaign data and administrator authentication.
 
 ## Deploy
 The workflow in `.github/workflows/pages.yml` deploys the repository root to GitHub Pages whenever a commit is pushed to `main`.
 
-After the first workflow run, check **Settings → Pages** and ensure the publishing source is **GitHub Actions**.
+## Shared campaign progress
+- Goal and collected amount are stored in the Supabase table `public.campaign_progress`.
+- Visitors can read the progress publicly.
+- Only the authenticated administrator email configured in the database policy can update the values.
+- Updates are broadcast to visitors in real time through Supabase Realtime.
 
-## Public campaign progress
-- Public values are stored in the repository's `progress.json` file and are readable by every visitor.
-- The website reads `progress.json` when it loads.
-- An admin can publish changes from the browser using a GitHub fine-grained personal access token.
-- Create the token for **only** `ebidarya630-bit/Hemaiat`, grant **Contents: Read and write**, and choose a short expiration.
-- The token is entered only when publishing and is not written to localStorage or committed to the repository. Browser-based tokens can still be exposed to browser extensions, compromised devices, or developer tools. Revoke the token after use.
-- Never paste a token into chat, source code, or a public file.
-- If you do not want to use a browser token, edit `progress.json` directly in GitHub instead.
+## Administrator access
+- The admin entry is at the bottom of the website.
+- The configured admin email is `ebidarya630@gmail.com`.
+- The admin must first pass the private admin-file check, then sign in with the Supabase Auth password.
+- Create the administrator account in Supabase Dashboard → Authentication → Users. Do not enable public sign-ups for this project.
+- Never put a Supabase service-role key in the website. The frontend uses only the publishable key; row-level security protects updates.
 
 ## Static-only limitations
-- There is no backend, database, or payment gateway.
-- The admin file check validates the exact filename and SHA-256 digest in the browser. This is a convenience gate, not secure authentication: the expected digest is visible in the public JavaScript and the file can be copied.
-- Local-only admin changes are saved in localStorage on that browser only. Use **Publish for everyone** to update the public `progress.json` file.
-- Receipt sharing uses the device's native share sheet. Files are not uploaded or stored by this site.
+- The website is hosted statically on GitHub Pages; Supabase is used only for shared campaign data and authentication.
+- Receipt sharing uses the device's native share sheet. Files are not automatically uploaded or stored by the website.
+- The card-to-card payment method is manual; there is no online payment gateway.
 
 ## Campaign defaults
 - Goal: 200,000,000 toman
