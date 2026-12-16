@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#7655d9">
   <meta name="description" content="کمک کن تا یک سیستم گیمینگ تهیه شود؛ هر مبلغی، حتی ۱۰۰۰ تومان، ارزشمند است.">
   <title>حمایت | یک قدم تا رؤیای گیمینگ</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -76,42 +77,49 @@
 
     <section class="admin-entry"><button class="admin-link" id="adminOpen">ورود ادمین</button></section>
     <section class="card admin-panel" id="adminPanel">
-      <h2>🔐 پنل مدیریت</h2><p class="sub">هدف و مبلغ جمع‌آوری‌شده را تنظیم کن. می‌توانی تغییرات را فقط روی این دستگاه ذخیره کنی یا با GitHub برای همه بازدیدکنندگان منتشر کنی.</p>
-      <div class="admin-status" id="adminStatus">ادمین فعال است</div>
-      <div class="admin-grid">
-        <div class="field"><label for="goalInput">هدف کمپین (تومان)</label><input id="goalInput" type="number" min="1" step="1000"></div>
-        <div class="field"><label for="collectedInput">مبلغ جمع‌آوری‌شده (تومان)</label><input id="collectedInput" type="number" min="0" step="1000"></div>
+      <h2>🔐 پنل مدیریت HEMAYAT</h2>
+      <p class="sub">ابتدا با حساب مجاز ادمین وارد شو. تغییرات پس از ذخیره برای همه بازدیدکنندگان نمایش داده می‌شود.</p>
+      <div id="adminLogin">
+        <div class="field"><label for="adminEmail">ایمیل ادمین</label><input id="adminEmail" type="email" value="ebidarya630@gmail.com" readonly></div>
+        <div class="field"><label for="adminPassword">رمز عبور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="رمز عبور حساب ادمین"></div>
+        <button class="btn primary" id="adminLoginButton">ورود امن به پنل 🔐</button>
+        <p class="help">فقط حساب ایمیل مجازشده در سامانه می‌تواند مبلغ کمپین را تغییر دهد.</p>
       </div>
-      <button class="btn secondary" id="saveProgress">ذخیره فقط در این دستگاه</button>
-      <div class="field"><label for="githubToken">توکن موقت GitHub</label><input id="githubToken" type="password" autocomplete="off" placeholder="github_pat_..."><span class="help">توکن را فقط از تنظیمات GitHub بساز؛ آن را در چت یا فایل‌های مخزن قرار نده.</span></div>
-      <button class="btn primary" id="publishProgress">انتشار عمومی برای همه 🌍</button>
-      <button class="btn secondary" id="adminLogout">خروج از پنل</button>
-      <p class="help">هشدار امنیتی: برای انتشار، توکن در مرورگر استفاده می‌شود و ممکن است از طریق ابزارهای توسعه یا افزونه‌های مخرب قابل دسترسی باشد. توکن را فقط به مخزن Hemaiat محدود کن، دسترسی Contents را روی Read and write بگذار، تاریخ انقضای کوتاه انتخاب کن و پس از پایان کار آن را از GitHub لغو کن. توکن در این سایت ذخیره دائمی نمی‌شود.</p>
-    </section>
-  </main>
+      <div id="adminControls" hidden>
+        <div class="admin-status" id="adminStatus">ورود موفق بود 💜</div>
+        <div class="admin-grid">
+          <div class="field"><label for="goalInput">هدف کمپین (تومان)</label><input id="goalInput" type="number" min="1" step="1000"></div>
+          <div class="field"><label for="collectedInput">مبلغ جمع‌آوری‌شده (تومان)</label><input id="collectedInput" type="number" min="0" step="1000"></div>
+        </div>
+        <button class="btn primary" id="saveProgress">ذخیره و انتشار برای همه 🌍</button>
+        <button class="btn secondary" id="adminLogout">خروج از پنل</button>
+      </div>
+    </section>  </main>
   <footer class="wrap">ساخته‌شده با امید و حمایت‌های کوچک 💜</footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     const DEFAULT_GOAL = 200000000;
     const ADMIN_FILE_NAME = "TxtGn.txt";
     const ADMIN_FILE_SHA256 = "0fc3cf9bb2ac0e9b1d512d3d7a841a9b64fa53f9cd4879d043aa4fa59c3fee53";
+    const ADMIN_EMAIL = "ebidarya630@gmail.com";
+    const SUPABASE_URL = "https://kvmqeqbwlshmswypehda.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_xWTUgVbFRT_IrP9lAuFXSQ_SeAFnus-";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     const $ = id => document.getElementById(id);
     const fa = n => new Intl.NumberFormat("fa-IR").format(Math.max(0, Math.round(n)));
     const toman = n => fa(n) + " تومان";
-    let toastTimer;
-    function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800)}
-    let publicProgress = null;
-    function getSettings(){try{return publicProgress||JSON.parse(localStorage.getItem("hemayat-settings"))||{goal:DEFAULT_GOAL,collected:0}}catch{return{goal:DEFAULT_GOAL,collected:0}}}
+    let toastTimer, publicProgress = null;
+    function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000)}
+    function getSettings(){return publicProgress||{goal:DEFAULT_GOAL,collected:0}}
     function render(){const s=getSettings(),goal=Math.max(1,Number(s.goal)||DEFAULT_GOAL),collected=Math.max(0,Number(s.collected)||0),pct=Math.min(100,collected/goal*100),remaining=Math.max(0,goal-collected);$("percent").textContent=fa(pct.toFixed(1))+"٪";$("collectedLabel").textContent=toman(collected);$("goalLabel").textContent=toman(goal);$("remainingLabel").textContent=toman(remaining);$("progressBar").style.width=pct+"%"}
-    async function loadPublicProgress(){try{const response=await fetch("./progress.json?v="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error("progress file unavailable");const data=await response.json();if(!Number.isFinite(Number(data.goal))||Number(data.goal)<=0||!Number.isFinite(Number(data.collected))||Number(data.collected)<0)throw new Error("invalid progress data");publicProgress={goal:Number(data.goal),collected:Number(data.collected)};render()}catch(error){render();console.info("Using local campaign defaults until public progress.json is available.")}}
+    async function loadPublicProgress(){const {data,error}=await db.from("campaign_progress").select("goal,collected,currency").eq("id",1).single();if(error){console.error(error);if(!publicProgress)publicProgress={goal:DEFAULT_GOAL,collected:0};render();return}publicProgress={goal:Number(data.goal),collected:Number(data.collected)};render()}
     $("copyCard").addEventListener("click",async()=>{try{await navigator.clipboard.writeText("6219861952030970");toast("شماره کارت کپی شد 💜")}catch{toast("امکان کپی خودکار نیست؛ شماره کارت را دستی کپی کن.")}});
-    $("adminOpen").addEventListener("click",()=>{const picker=document.createElement("input");picker.type="file";picker.accept=".txt";picker.addEventListener("change",async()=>{const file=picker.files&&picker.files[0];if(!file)return;if(file.name!==ADMIN_FILE_NAME){toast("فایل معتبر نیست.");return}try{const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest("SHA-256",bytes);const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");if(hash!==ADMIN_FILE_SHA256){toast("محتویات فایل با نسخه اصلی مطابقت ندارد.");return}$("adminPanel").classList.add("open");const s=getSettings();$("goalInput").value=s.goal;$("collectedInput").value=s.collected;$("adminPanel").scrollIntoView({behavior:"smooth",block:"center"});toast("فایل تأیید شد. خوش آمدی ادمین!")}catch{toast("مرورگر نتوانست فایل را بررسی کند.")}});picker.click()});
-    function readAdminValues(){const goal=Number($("goalInput").value),collected=Number($("collectedInput").value);if(!Number.isFinite(goal)||goal<=0||!Number.isFinite(collected)||collected<0)throw new Error("مقادیر واردشده معتبر نیستند.");return{goal,collected,currency:"تومان"}}
-    $("saveProgress").addEventListener("click",()=>{try{const values=readAdminValues();publicProgress=null;localStorage.setItem("hemayat-settings",JSON.stringify(values));render();toast("تغییرات فقط در همین دستگاه ذخیره شد.")}catch(error){toast(error.message)}});
-    $("publishProgress").addEventListener("click",async()=>{let token=$("githubToken").value.trim();$("githubToken").value="";if(!token){toast("توکن GitHub را وارد کن.");return}let values;try{values=readAdminValues()}catch(error){token="";toast(error.message);return}const button=$("publishProgress");button.disabled=true;button.textContent="در حال انتشار...";try{const headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};const endpoint="https://api.github.com/repos/ebidarya630-bit/Hemaiat/contents/progress.json";const existing=await fetch(endpoint+"?ref=main",{headers,cache:"no-store"});let sha;if(existing.ok){const old=await existing.json();sha=old.sha}else if(existing.status!==404){const detail=await existing.json().catch(()=>({}));throw new Error(detail.message||"دریافت فایل پیشرفت از GitHub ناموفق بود.")}const content=JSON.stringify(values,null,2);const bytes=new TextEncoder().encode(content);let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);const payload={message:"Update public campaign progress",content:btoa(binary),branch:"main"};if(sha)payload.sha=sha;const saved=await fetch(endpoint,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(payload)});const result=await saved.json().catch(()=>({}));if(!saved.ok)throw new Error(result.message||"GitHub تغییرات را نپذیرفت. دسترسی توکن را بررسی کن.");publicProgress={goal:values.goal,collected:values.collected};localStorage.setItem("hemayat-settings",JSON.stringify(values));render();toast("پیشرفت کمپین برای همه منتشر شد! 💜")}catch(error){toast("انتشار ناموفق بود: "+error.message)}finally{token="";button.disabled=false;button.textContent="انتشار عمومی برای همه 🌍";$("githubToken").value=""}});
-    $("adminLogout").addEventListener("click",()=>{$("adminPanel").classList.remove("open");$("githubToken").value="";toast("از پنل خارج شدی.")});
+    $("adminOpen").addEventListener("click",()=>{const picker=document.createElement("input");picker.type="file";picker.accept=".txt";picker.addEventListener("change",async()=>{const file=picker.files&&picker.files[0];if(!file)return;if(file.name!==ADMIN_FILE_NAME){toast("فایل معتبر نیست.");return}try{const bytes=await file.arrayBuffer();const digest=await crypto.subtle.digest("SHA-256",bytes);const hash=[...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");if(hash!==ADMIN_FILE_SHA256){toast("محتویات فایل با نسخه اصلی مطابقت ندارد.");return}$("adminPanel").classList.add("open");$("adminPanel").scrollIntoView({behavior:"smooth",block:"center"});$("adminPassword").focus();toast("فایل ادمین تأیید شد. حالا وارد حساب شو.")}catch{toast("مرورگر نتوانست فایل را بررسی کند.")}});picker.click()});
+    $("adminLoginButton").addEventListener("click",async()=>{const email=$("adminEmail").value.trim().toLowerCase(),password=$("adminPassword").value;if(email!==ADMIN_EMAIL||!password){toast("ایمیل یا رمز عبور را بررسی کن.");return}const button=$("adminLoginButton");button.disabled=true;button.textContent="در حال بررسی...";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;if(data.user.email.toLowerCase()!==ADMIN_EMAIL)throw new Error("این حساب دسترسی ادمین ندارد.");$("adminLogin").hidden=true;$("adminControls").hidden=false;$("adminPassword").value="";$("goalInput").value=getSettings().goal;$("collectedInput").value=getSettings().collected;toast("ورود موفق بود! خوش برگشتی 💜")}catch(e){toast("ورود ناموفق بود: "+(e.message||"اطلاعات ورود صحیح نیست."))}finally{button.disabled=false;button.textContent="ورود امن به پنل 🔐"}});
+    $("saveProgress").addEventListener("click",async()=>{const goal=Number($("goalInput").value),collected=Number($("collectedInput").value);if(!Number.isFinite(goal)||goal<=0||!Number.isFinite(collected)||collected<0){toast("مقادیر واردشده معتبر نیستند.");return}const button=$("saveProgress");button.disabled=true;button.textContent="در حال ذخیره...";const {data,error}=await db.from("campaign_progress").update({goal,collected,updated_at:new Date().toISOString()}).eq("id",1).select("goal,collected").single();button.disabled=false;button.textContent="ذخیره و انتشار برای همه 🌍";if(error){console.error(error);toast("ذخیره انجام نشد. نشست ادمین یا دسترسی را بررسی کن.");return}publicProgress={goal:Number(data.goal),collected:Number(data.collected)};render();toast("با موفقیت ذخیره شد و برای همه نمایش داده می‌شود! 🌍💜")});
+    $("adminLogout").addEventListener("click",async()=>{await db.auth.signOut();$("adminControls").hidden=true;$("adminLogin").hidden=false;$("adminPanel").classList.remove("open");$("adminPassword").value="";toast("با موفقیت خارج شدی.")});
     $("shareReceipt").addEventListener("click",async()=>{const file=$("receiptFile").files[0],message=$("supportMessage").value.trim();if(!file){toast("اول تصویر یا فایل رسید را انتخاب کن.");return}const text="رسید حمایت از کمپین HEMAYAT\n"+(message?"پیام: "+message:"");try{if(navigator.share){const data={title:"رسید حمایت HEMAYAT",text};if(navigator.canShare&&navigator.canShare({files:[file]}))data.files=[file];await navigator.share(data);toast("پنجره اشتراک‌گذاری باز شد.")}else{toast("اشتراک‌گذاری فایل در این مرورگر پشتیبانی نمی‌شود. فایل را دستی ارسال کن.")}}catch(e){if(e.name!=="AbortError")toast("اشتراک‌گذاری انجام نشد؛ فایل را دستی ارسال کن.")}});
+    db.channel("campaign-progress-live").on("postgres_changes",{event:"UPDATE",schema:"public",table:"campaign_progress",filter:"id=eq.1"},payload=>{publicProgress={goal:Number(payload.new.goal),collected:Number(payload.new.collected)};render()}).subscribe();
     loadPublicProgress();
-  </script>
-</body>
+  </script></body>
 </html>
